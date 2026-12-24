@@ -1548,6 +1548,63 @@
     }, 1200);
   }
 
+  /* ===================== 静态回放（纯前端托管版） ===================== */
+  /* 公网静态版没有后端进程：整段划水周期已导出为 data/live-<variant>.json，
+     按 20 Hz 顺序循环播放，指标 / 诊断 / 评估全部来自同一套 Python 模型。
+     起伏轨迹与相位按公式实时重算，循环处不会跳变。 */
+
+  var REPLAY = { frames: null, i: 0, t: 0, timer: null, dt: 0.05, cycle: 1.72 };
+
+  function trailAt(t) {
+    var out = [];
+    for (var k = 129; k >= 0; k--) {
+      var p = ((t - k * REPLAY.dt) / REPLAY.cycle) % 1;
+      if (p < 0) { p += 1; }
+      out.push([
+        Math.round((0.5 + 0.34 * Math.cos(2 * Math.PI * (p - 0.32))) * 1000) / 1000,
+        Math.round((0.42 * Math.sin(2 * Math.PI * (p - 0.55))) * 1000) / 1000
+      ]);
+    }
+    return out;
+  }
+
+  function stepReplay() {
+    if (!REPLAY.frames) { return; }
+    var f = REPLAY.frames[REPLAY.i];
+    REPLAY.i = (REPLAY.i + 1) % REPLAY.frames.length;
+    REPLAY.t += REPLAY.dt;
+    var ph = (REPLAY.t / REPLAY.cycle) % 1;
+    if (f.cycle) { f.cycle.phase = ph; }
+    f.trail = trailAt(REPLAY.t);
+    render(f);
+  }
+
+  function loadStatic() {
+    setConn('', '加载中');
+    fetch('data/live-' + VARIANT + '.json', { cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('http ' + r.status); }
+        return r.json();
+      })
+      .then(function (d) {
+        if (!d || !d.frames || !d.frames.length) { throw new Error('数据为空'); }
+        REPLAY.frames = d.frames;
+        REPLAY.dt = d.dt || 0.05;
+        REPLAY.cycle = d.cycle_s || 1.72;
+        REPLAY.i = 0;
+        REPLAY.t = 0;
+        stepReplay();
+        setConn('ok', '演示回放');
+        if (REPLAY.timer) { clearInterval(REPLAY.timer); }
+        REPLAY.timer = setInterval(stepReplay, REPLAY.dt * 1000);
+      })
+      .catch(function (e) {
+        console.warn('静态数据加载失败，回退在线接口', e);
+        setConn('bad', '数据缺失');
+        connect();
+      });
+  }
+
   /* ===================== 交互 ===================== */
 
   function bindInteractions() {
@@ -2007,7 +2064,7 @@
   clock();
   setInterval(clock, 1000);
   bindInteractions();
-  connect();
+  if (window.LY_STATIC) { loadStatic(); } else { connect(); }
 
   // 姿态模型延后 2 秒加载：先让首屏与实时数据跑起来，再拉 24MB 的本地模型
   setTimeout(function () {
