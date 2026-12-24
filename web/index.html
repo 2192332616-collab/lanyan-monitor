@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#06090e" />
+<title>澜眼 · 访问入口</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1119'/%3E%3Ccircle cx='16' cy='10' r='3' fill='%2334d399'/%3E%3Cpath d='M16 13v7M16 16l-5 3M16 16l5 3M16 20l-4 6M16 20l4 6' stroke='%2334d399' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg:#06090e; --bg-2:#0a0f16; --card:#0d131b; --card-2:#111823;
+  --line:#1b2532; --text:#d6e2ee; --text-2:#9fb2c6; --muted:#63788e;
+  --accent:#38bdf8; --ok:#34d399; --warn:#fbbf24; --orange:#fb923c;
+  --mono:"Bahnschrift","Consolas",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  background:radial-gradient(1200px 640px at 50% -12%, #0d1a24 0%, var(--bg) 62%);
+  color:var(--text);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  font-size:14px;-webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;min-height:100vh;
+  padding:0 0 env(safe-area-inset-bottom);
+}
+
+/* 顶栏 */
+.head{
+  display:flex;align-items:center;gap:12px;padding:14px 18px;
+  border-bottom:1px solid var(--line);background:rgba(9,14,20,.9);
+  backdrop-filter:blur(8px);position:sticky;top:0;z-index:10;
+}
+.logo{
+  width:34px;height:34px;flex:0 0 auto;border-radius:9px;
+  background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);
+  display:grid;place-items:center;color:var(--ok);
+}
+.logo svg{width:20px;height:20px}
+h1{font-size:17px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+h1 em{font-style:normal;font-weight:500;color:var(--text-2);font-size:13px;margin-left:8px}
+.sub{margin-top:3px;color:var(--muted);font-size:12px}
+.stat{
+  margin-left:auto;display:flex;align-items:center;gap:7px;flex:0 0 auto;
+  padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--card);font-size:12px;color:var(--text-2);
+}
+.stat i{width:7px;height:7px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px rgba(251,191,36,.15)}
+.stat.on i{background:var(--ok);box-shadow:0 0 0 3px rgba(52,211,153,.16)}
+.stat.off i{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+
+/* 主体 */
+main{flex:1 0 auto;width:100%;max-width:1080px;margin:0 auto;padding:26px 18px 12px}
+.lead{color:var(--text-2);font-size:13px;line-height:1.9;margin-bottom:18px}
+.lead b{color:var(--text)}
+
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media (max-width:760px){ .cards{grid-template-columns:1fr} h1{font-size:15px} h1 em{display:none} }
+
+.card{
+  display:block;text-decoration:none;color:inherit;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,var(--card-2),var(--card));
+  border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;
+  transition:border-color .18s, transform .18s, box-shadow .18s;
+}
+.card:hover{border-color:#2b4a63;transform:translateY(-2px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(320px 120px at 88% -10%, rgba(56,189,248,.10), transparent 70%);
+}
+.card.retest::after{background:radial-gradient(320px 120px at 88% -10%, rgba(52,211,153,.12), transparent 70%)}
+
+.tags{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.tag{
+  padding:3px 9px;border-radius:6px;font-size:11px;letter-spacing:.4px;
+  border:1px solid rgba(56,189,248,.32);color:#7dd3fc;background:rgba(56,189,248,.10);
+}
+.retest .tag{border-color:rgba(52,211,153,.34);color:#6ee7b7;background:rgba(52,211,153,.10)}
+.tag.ghost{border-color:var(--line);color:var(--muted);background:transparent}
+
+.card h2{font-size:19px;font-weight:700;letter-spacing:.4px}
+.card h2 span{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}
+
+.score{display:flex;align-items:baseline;gap:8px;margin:14px 0 4px}
+.score b{font-family:var(--mono);font-size:38px;line-height:1;font-weight:700}
+.score.low b{color:var(--warn)}
+.score.high b{color:var(--ok)}
+.score i{font-style:normal;color:var(--muted);font-size:12px}
+
+.kv{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--text-2);font-size:12px}
+.kv s{text-decoration:none;color:var(--muted)}
+.kv b{font-family:var(--mono);color:var(--text);font-weight:600}
+
+.go{
+  display:inline-flex;align-items:center;gap:6px;margin-top:16px;
+  padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;
+  background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.38);color:#bfe8ff;
+}
+.retest .go{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.4);color:#c9f7e4}
+.go svg{width:14px;height:14px}
+
+/* 地址条 */
+.addr{
+  margin-top:22px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);padding:14px 16px;
+}
+.addr .k{color:var(--muted);font-size:12px;margin-bottom:8px;letter-spacing:.3px}
+.addr .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.addr code{
+  flex:1 1 260px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--mono);font-size:13px;color:#8fd4f6;
+  background:#0a1119;border:1px solid var(--line);border-radius:8px;padding:9px 11px;
+}
+.addr button{
+  padding:9px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card-2);color:var(--text-2);font-size:12px;cursor:pointer;
+  font-family:inherit;transition:border-color .16s,color .16s;
+}
+.addr button:hover{border-color:#2b4a63;color:var(--text)}
+.hint{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.8}
+
+footer{
+  flex:0 0 auto;text-align:center;color:#46596b;font-size:12px;
+  padding:18px 18px 26px;line-height:1.8;
+}
+</style>
+</head>
+<body>
+
+<header class="head">
+  <span class="logo">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.4" fill="currentColor"/><path d="M12 9v5M12 11l-4.2 2.6M12 11l4.2 2.6M12 14l-3.2 5M12 14l3.2 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+  </span>
+  <div>
+    <h1>澜眼 <em>姿态力线与动作评估</em></h1>
+    <p class="sub">陆上训练房 A · UAV-01 · 平板训练凳 + 无人机 3D 重建</p>
+  </div>
+  <div class="stat" id="stat"><i></i><span id="stat-t">检测服务中…</span></div>
+</header>
+
+<main>
+  <p class="lead">选择要打开的监测页：<b>初测</b>是当天的原始监测记录，<b>复测</b>是同一个人按训练处方调整后的复测监测。两页实时数据由同一台主机推送，手机与电脑打开的都是同一份。</p>
+
+  <div class="cards">
+    <a class="card" href="live.html">
+      <div class="tags"><span class="tag">初测 · BASE</span><span class="tag ghost">队员 蓝天</span></div>
+      <h2>初测实时监测<span>2026-12-24</span></h2>
+      <div class="score low" id="sc-base"><b>58</b><i>/ 100 综合评分</i></div>
+      <div class="kv">
+        <span><s>规范度</s> <b id="nm-base">3 / 5</b></span>
+        <span><s>夹肘</s> <b>79.7°</b></span>
+        <span><s>蹬夹</s> <b>62</b></span>
+        <span><s>躯干对线</s> <b>16.1°</b></span>
+      </div>
+      <span class="go">进入初测监测
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </a>
+
+    <a class="card retest" href="retest.html">
+      <div class="tags"><span class="tag">复测 · RETEST</span><span class="tag ghost">动作已改善</span></div>
+      <h2>复测实时监测<span>2026-12-27</span></h2>
+      <div class="score high" id="sc-retest"><b>91</b><i>/ 100 综合评分</i></div>
+      <div class="kv">
+        <span><s>规范度</s> <b id="nm-retest">5 / 5</b></span>
+        <span><s>夹肘</s> <b>66.1°</b></span>
+        <span><s>蹬夹</s> <b>81</b></span>
+        <span><s>躯干对线</s> <b>7.9°</b></span>
+      </div>
+      <span class="go">进入复测监测
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </a>
+  </div>
+
+  <div class="addr">
+    <div class="k">当前访问地址</div>
+    <div class="row">
+      <code id="origin">—</code>
+      <button id="copy">复制网址</button>
+    </div>
+    <p class="hint" id="hint">把这个网址发到手机即可打开。手机与电脑在同一个 WiFi 下时，用电脑的局域网地址；不在同一网络时，需要用穿透后的公网地址。</p>
+  </div>
+</main>
+
+<footer>澜眼 · 姿态力线与动作评估　|　33 点骨架 · 六类技术问题诊断 · 代偿链与损伤风险</footer>
+
+<script>
+(function () {
+  var stat = document.getElementById('stat');
+  var statT = document.getElementById('stat-t');
+  var originEl = document.getElementById('origin');
+
+  originEl.textContent = location.origin.replace(/\/$/, '') + '/';
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var txt = originEl.textContent;
+    var btn = this;
+    var done = function () { btn.textContent = '已复制'; setTimeout(function () { btn.textContent = '复制网址'; }, 1500); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(txt).then(done).catch(function () { fallback(); });
+    } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = '请长按地址复制'; }
+      document.body.removeChild(ta);
+    }
+  });
+
+  // 探测服务是否在线，顺便刷新两页的综合评分
+  function probe(mode, scoreEl, nameEl) {
+    fetch('api/live?m=' + mode, { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) {
+        var s = d && d.summary;
+        if (s && typeof s.score === 'number') {
+          scoreEl.querySelector('b').textContent = Math.round(s.score);
+        }
+        if (s && nameEl && typeof s.bad === 'number') {
+          var ok = (s.total || 5) - s.bad;
+          nameEl.textContent = ok + ' / ' + (s.total || 5);
+        }
+        stat.className = 'stat on';
+        statT.textContent = '监测服务在线';
+      })
+      .catch(function () {
+        stat.className = 'stat off';
+        statT.textContent = '服务未连接';
+      });
+  }
+
+  probe('base', document.getElementById('sc-base'), document.getElementById('nm-base'));
+  probe('retest', document.getElementById('sc-retest'), document.getElementById('nm-retest'));
+
+  if (!window.isSecureContext) {
+    document.getElementById('hint').textContent =
+      '提示：当前是 http 地址，浏览器的「视频拍摄」会被禁用（只能导入本地视频）。手机想用摄像头，请用 https 地址打开。';
+  }
+})();
+</script>
+</body>
+</html>

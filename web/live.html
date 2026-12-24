@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>澜眼 · 姿态力线与动作评估</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1119'/%3E%3Ccircle cx='16' cy='10' r='3' fill='%2334d399'/%3E%3Cpath d='M16 13v7M16 16l-5 3M16 16l5 3M16 20l-4 6M16 20l4 6' stroke='%2334d399' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="css/live.css?v=20261227z-r5" />
+</head>
+<body>
+
+<header class="app-head">
+  <div class="hd-left">
+    <span class="hd-logo">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="6" r="2.4" fill="currentColor"/><path d="M12 9v5M12 11l-4.2 2.6M12 11l4.2 2.6M12 14l-3.2 5M12 14l3.2 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    </span>
+    <div class="hd-title">
+      <h1>澜眼 <em>姿态力线与动作评估</em></h1>
+      <p id="brand-sub">陆上训练房 A · UAV-01 · 平板训练凳 + 无人机 3D 重建</p>
+    </div>
+  </div>
+  <div class="hd-right">
+    <span class="engine-chip"><i></i>AI 引擎就绪 · 33 点骨架</span>
+    <span class="subject-chip">
+      <b id="subj-avatar">蓝</b>
+      <span><b id="subj-name">蓝天</b><em id="subj-role">队员 · 蛙泳</em></span>
+    </span>
+    <div class="src-chip" id="src-chip"><i></i><span>无人机 3D 信号</span></div>
+    <button class="ghost-btn" id="cam-btn">接入图传</button>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="conn" id="conn"><i></i><span>连接中</span></div>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <!-- ================= 左列 ================= -->
+  <section class="main-col">
+
+    <!-- 实时画面 -->
+    <section class="card video-card">
+      <div class="film" id="stage-wrap">
+        <canvas id="stage"></canvas>
+        <video id="cam" playsinline muted></video>
+        <div class="film-hud">
+          <span class="hud-chip" id="hud-cam">UAV-01 · 3D 重建</span>
+          <span class="hud-chip rec" id="hud-rec"><i></i>REC</span>
+          <span class="hud-chip tele" id="hud-tele">ALT --</span>
+        </div>
+        <div class="film-legend">
+          <span><i style="background:#38bdf8"></i>手臂</span>
+          <span><i style="background:#34d399"></i>腿部</span>
+          <span><i style="background:#fb923c"></i>躯干起伏</span>
+        </div>
+        <div class="film-meter">
+          <span class="fm-k">动作强度</span>
+          <b id="motion-val">0.00</b>
+          <div class="fm-track"><div class="fm-fill" id="motion-fill"></div></div>
+        </div>
+        <p class="pose-hint" id="pose-hint">拖动画面把骨架对准人体 · 滚轮缩放 · 双击复位</p>
+      </div>
+
+      <div class="player">
+        <button class="pl-btn" id="pl-btn" title="播放 / 暂停">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l12 7-12 7z"/></svg>
+        </button>
+        <div class="pl-track" id="pl-track"><div class="pl-fill" id="pl-fill"></div></div>
+        <span class="pl-time"><b id="pl-cur">0.0</b> / <b id="pl-total">5.0</b> s</span>
+        <span class="pl-badge" id="phase-tag">相位 –</span>
+      </div>
+    </section>
+
+    <!-- 姿态骨架 + 3D 起伏 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">姿态骨架 · 3D 起伏 <em class="sub">两个独立动态图形</em></span>
+        <span class="card-tag ok" id="recon-tag">已重建 33 点</span>
+      </div>
+      <div class="dual-space" id="space-wrap">
+        <div class="space-cell" id="cell-bone">
+          <div class="cell-head"><span>姿态骨架</span><em>33 点 · 三平面</em></div>
+          <div class="cell-canvas"><canvas id="cv-bone"></canvas></div>
+        </div>
+        <div class="space-cell" id="cell-rise">
+          <div class="cell-head"><span>3D 起伏</span><em>高度 × 前后 × 时间</em></div>
+          <div class="cell-canvas"><canvas id="cv-rise"></canvas></div>
+        </div>
+      </div>
+      <div class="plane-bar">
+        <span class="pb-item"><i class="sag"></i>矢状面</span>
+        <span class="pb-item"><i class="cor"></i>冠状面</span>
+        <span class="pb-item"><i class="tra"></i>横断面</span>
+        <span class="pb-sep"></span>
+        <div class="view-tabs" id="view-tabs">
+          <button data-view="bone" class="active">姿态骨架</button>
+          <button data-view="rise" class="active">3D 起伏</button>
+        </div>
+        <button class="ghost-btn sm" id="reset-view">复位</button>
+      </div>
+      <p class="plane-note">坐标系 x 右 / y 上 / z 朝外，X/Y/Z 归一化；角度由 33 个关键点三维坐标计算，关节在空间中的连线与夹角如上。</p>
+      <p class="space-hint" id="stage-hint">拖拽旋转 · 滚轮缩放 · 双击复位</p>
+    </section>
+
+    <!-- 采集与操作 -->
+    <section class="card">
+      <div class="tool-row">
+        <button class="pill cam" id="btn-shoot"><i></i>视频拍摄</button>
+        <label class="pill cam" id="btn-import" for="file-video">视频导入</label>
+        <input type="file" id="file-video" accept="video/*,.mp4,.webm,.mov,.m4v,.avi,.mkv">
+        <span class="tool-kv"><em>来源</em><b id="src-mode">演示数据</b></span>
+        <span class="tool-kv"><em>画面翻转</em><b>关</b></span>
+        <span class="tool-kv"><em>画质</em><b>高清</b></span>
+        <span class="tool-kv"><em>点位</em><b>33 点</b></span>
+      </div>
+      <p class="tool-note" id="tool-note">已加载：UAV-01 · uav_scan_live.mp4 · 拖动进度条回看任意时刻，再点「分析当前画面」或「分析整段视频」，动作：自动识别</p>
+      <div class="seg-row">
+        <button class="seg active">自动 / 要求</button>
+        <button class="seg">专项动作</button>
+        <button class="seg">蛙泳 · 陆上</button>
+        <button class="seg">技术方案</button>
+        <button class="seg">常见问题</button>
+      </div>
+      <p class="tool-note dim">自动模式：整段分析先做动作识别再分类，把不规范段落标红并给训练建议；单画面分析只做姿态力线与关节角度。</p>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-now">AI 分析当前画面</button>
+        <button class="btn" id="btn-all">分析整段视频</button>
+        <button class="btn" id="btn-demo">演示数据</button>
+        <button class="btn" id="btn-help">说明</button>
+      </div>
+      <p class="tool-tip">使用提示：① 实时拍摄或上传视频时保证全身入镜（头、肩、肘、腕、髋、膝、踝可见）；② 侧向正对、距离 2–3 米；③ 训练凳保持水平，无人机镜头与人体平行。</p>
+    </section>
+
+    <!-- 力线评估 + 发力肌群 -->
+    <div class="lower-duo">
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">力线评估 <em class="sub">重心连线 · 关节对齐 · 左右对称</em></span>
+          <span class="card-tag ok" id="line-score">– 分</span>
+        </div>
+        <div class="line-list" id="line-list"><div class="empty">等待分析 ...</div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">发力肌群 <em class="sub">姿态推演</em></span>
+          <span class="card-tag">姿态推演参与度</span>
+        </div>
+        <div class="muscle-list" id="muscle-list"><div class="empty">等待分析 ...</div></div>
+      </section>
+    </div>
+
+    <!-- 大项总评分 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">大项总评分 <em class="sub">每个大项独立计分 · 满分 100 · 按权重计入综合评分</em></span>
+      </div>
+      <div class="grade-grid" id="grade-grid"></div>
+    </section>
+
+    <!-- 代偿与损伤风险 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">代偿与损伤风险 <em class="sub">力线偏移对应的肌群</em></span>
+      </div>
+      <div class="comp-title" id="comp-title">–</div>
+      <div class="comp-desc" id="comp-desc">–</div>
+    </section>
+
+    <!-- 代偿链与损伤风险 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">代偿链与损伤风险 <em class="sub">短板 → 代偿 → 代价</em></span>
+        <span class="card-tag danger">3 条链路</span>
+      </div>
+      <div class="chain-list">
+        <div class="chain">
+          <b>抱水 / 夹肘力量欠缺</b>
+          <p>抱不住水就直臂划 + 抬肩：肩前肱二头肌长头腱、肩胛下肌长期被拉长又发力 → 肩前痛、游泳肩早期；力堆到肘内侧 → 高尔夫球肘；效率低只能加划频，变成纯过度使用。</p>
+        </div>
+        <div class="chain">
+          <b>腿部力量不足 / 蹬夹无力</b>
+          <p>腿推不动就用腰造波动、手臂加大幅度补贴：下背反复过伸 → 腰方肌、竖脊肌劳损与下背痛；蹬夹时膝内扣或膝外翻发力 → 膝内侧副韧带与半月板承受剪切（蛙泳膝）；手臂加大幅度后肩再超量。</p>
+        </div>
+        <div class="chain">
+          <b>换气身体下沉</b>
+          <p>抬头换气 → 颈椎反复后伸、颈深层屈肌失活 → 颈肩紧张与头痛；塌腰换气 → 腰椎过伸、髋屈肌变短 → 越塌越沉越抬头的循环；压水抬身 → 冈下肌、肱三头肌长头反复受挤 → 肩后上方痛。</p>
+        </div>
+      </div>
+      <div class="risk-table">
+        <div class="rt-head"><span>风险（概率由高到低）</span><span>触发点</span><span>早期信号</span></div>
+        <div class="rt-row"><span>肩前 / 肩上方痛（游泳肩）</span><span>直臂抱水、抬肩、压水</span><span>划水末段肩前酸，夜间侧卧痛</span></div>
+        <div class="rt-row"><span>下背痛</span><span>塌腰换气、躯干代偿发力</span><span>训练后腰部僵硬，晨起明显</span></div>
+        <div class="rt-row"><span>膝内侧痛（蛙泳膝）</span><span>蹬夹膝内扣</span><span>蹬夹末端膝内侧刺痛</span></div>
+        <div class="rt-row"><span>肘内侧痛</span><span>屈腕硬拉</span><span>抓水瞬间肘内侧牵扯</span></div>
+        <div class="rt-row"><span>颈肩紧张、头痛</span><span>抬头换气</span><span>换气侧颈部发紧，偏头加重</span></div>
+      </div>
+    </section>
+
+    <!-- 救援能力与处置 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">救援能力与处置 <em class="sub">按当前能力状态推演</em></span>
+        <span class="card-tag danger">不具备徒手入水条件</span>
+      </div>
+      <p class="posture-text">救援游泳是「低效率姿态 + 高负荷 + 长时间 + 强应激」。泳池里能靠代偿撑住，救援现场 10–20 分钟就会转成失能或损伤。</p>
+      <div class="risk-table">
+        <div class="rt-head"><span>失效</span><span>现场表现</span><span>后果</span></div>
+        <div class="rt-row"><span>脱手</span><span>拖带中握力或肩力骤降</span><span>被救者二次下沉，被迫二次下潜</span></div>
+        <div class="rt-row"><span>位置失控</span><span>被流带走、离岸更远</span><span>需第三方救援，事件升级</span></div>
+        <div class="rt-row"><span>自身耗竭</span><span>提前力竭、呼吸失控</span><span>救援者成为第二个溺水者</span></div>
+        <div class="rt-row"><span>最后一段失败</span><span>靠岸、上艇上不去</span><span>长时间泡水，低温失温</span></div>
+        <div class="rt-row"><span>被抓抱无法解脱</span><span>被 panic grab 缠住</span><span>两人同时下沉</span></div>
+      </div>
+      <p class="hint-line">脚蹼能补腿力但加重踝膝负荷；浮标、救生衣改变姿态后，抱水弱的人推进更吃力，反而更容易累。</p>
+      <ol class="step-list">
+        <li>呼救</li>
+        <li>岸上或船上救援</li>
+        <li>抛物与延伸（救生圈、绳包）</li>
+        <li>舟艇</li>
+        <li>最后才考虑入水，且须带浮具</li>
+      </ol>
+      <p class="hint-line">按上面的能力状态，把自己限定在前三个环节。</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">姿态结论 <em class="sub">本次姿态小结</em></span>
+      </div>
+      <p class="posture-text" id="posture-text">等待分析 ...</p>
+    </section>
+
+    <!-- 姿态亮点 -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">姿态亮点</span>
+      </div>
+      <div class="hl-list" id="hl-list"></div>
+    </section>
+  </section>
+
+  <!-- ================= 右列 ================= -->
+  <aside class="side-col">
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">当前状态</span>
+        <span class="card-tag ok" id="stat-tag">整段已分析</span>
+      </div>
+      <div class="kv-row"><span>当前动作</span><b id="stat-act">自动识别动作</b></div>
+      <div class="stat-grid">
+        <div><em>画面时刻</em><b id="stat-t">1.3<span>s</span></b></div>
+        <div><em>视频时长</em><b id="stat-dur">0:05</b></div>
+        <div><em>分析状态</em><b id="stat-state">整段已分析</b></div>
+      </div>
+      <p class="hint-line">拍摄提示：整段分析会自动识别动作；单画面分析为纯姿态力线评估</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title" id="ath-name">蓝天 · 评估报告</span>
+        <span class="card-tag">自动识别</span>
+      </div>
+      <div class="rep-top">
+        <div class="score-ring" id="score-ring">
+          <div class="score-inner"><b id="total-score">--</b><span>综合评分</span></div>
+        </div>
+        <div class="rep-meta">
+          <p id="rep-line">--</p>
+          <p>动作类别：<b>专项动作（自动识别）</b></p>
+          <p>综合评分 = 技术规范 50% + 发力链 50%</p>
+          <p class="dim" id="ath-sub">队员 · 一队 · 技术组</p>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <div><em>完成次数</em><b id="rep-reps">--</b></div>
+        <div><em>分析时长</em><b>0:05</b></div>
+        <div><em>发力链</em><b id="rep-chain">--</b><span class="mi-u">分</span></div>
+        <div><em>躯干对线偏差</em><b id="rep-align">--</b></div>
+      </div>
+      <div class="badge-row" id="ath-badges"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">动作规范度评估</span>
+        <span class="card-tag" id="norm-tag">--</span>
+      </div>
+      <div class="norm-list" id="norm-list"><div class="empty">等待分析 ...</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">关键关节角度</span>
+        <span class="card-tag">33 点计算</span>
+      </div>
+      <div class="joint-list" id="joint-list"><div class="empty">等待分析 ...</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">六项技术参数</span>
+        <span class="card-tag" id="metric-tag">实时</span>
+      </div>
+      <div class="metric-list" id="metric-list"><div class="empty">等待数据 ...</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">技术问题诊断</span>
+        <span class="card-tag danger" id="dx-tag">–</span>
+      </div>
+      <div class="dx-list" id="dx-list"><div class="empty">等待分析 ...</div></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">改进方案 <em class="sub">针对训练建议</em></span>
+      </div>
+      <div class="adv-title" id="adv-title">–</div>
+      <div class="adv-text" id="adv-text">–</div>
+      <div class="rx-head">训练处方</div>
+      <div class="rx-list">
+        <div class="rx-row"><span class="rx-name">俯卧划船</span><span class="rx-dose">12 次 / 组 × 4 组</span></div>
+        <div class="rx-row"><span class="rx-name">罗马椅弹力带抗阻</span><span class="rx-dose">15 次 / 组 × 2 组</span></div>
+        <div class="rx-row"><span class="rx-name">陆上蛙泳蹬腿器</span><span class="rx-dose">15 次 / 组 × 2 组</span></div>
+        <div class="rx-row"><span class="rx-name">弹力带旱地救援泳姿模拟</span><span class="rx-dose">8 次 / 组 × 4 组</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">实时读数</span>
+        <span class="card-tag">20 Hz</span>
+      </div>
+      <div class="readout-grid" id="readout"></div>
+      <div class="scene-line"><span id="scene-tag">平板训练凳</span><em id="uav-line">UAV-01</em></div>
+    </section>
+
+    <div class="action-bar">
+      <button class="abtn" id="btn-shot" type="button">保存动作截图</button>
+      <button class="abtn primary" id="btn-print" type="button">导出 / 打印报告</button>
+      <button class="abtn" id="btn-again" type="button">换个画面再分析</button>
+    </div>
+  </aside>
+</main>
+
+<script src="js/pose.js?v=20261227z-r5"></script>
+<script src="js/live.js?v=20261227z-r5"></script>
+</body>
+</html>
