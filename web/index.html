@@ -137,7 +137,7 @@ footer{
 </header>
 
 <main>
-  <p class="lead">选择要打开的监测页：<b>初测</b>是当天的原始监测记录，<b>复测</b>是同一个人按训练处方调整后的复测监测。两页实时数据由同一台主机推送，手机与电脑打开的都是同一份。</p>
+  <p class="lead">选择要打开的监测页：<b>初测</b>是当天的原始监测记录，<b>复测</b>是同一个人按训练处方调整后的复测监测。两页都是纯静态发布，不依赖任何主机开机，手机与电脑打开看到的完全一致。</p>
 
   <div class="cards">
     <a class="card" href="live.html">
@@ -207,25 +207,46 @@ footer{
     }
   });
 
-  // 探测服务是否在线，顺便刷新两页的综合评分
+  // 纯静态版：直接读导出的数据文件刷新两页的综合评分（不再依赖后端进程）
+  function applyScore(d, scoreEl, nameEl) {
+    var f = d && d.frames && d.frames[0];
+    var s = f && f.summary;
+    if (s && typeof s.score === 'number') {
+      scoreEl.querySelector('b').textContent = Math.round(s.score);
+    }
+    var norms = (f && f.norms) || [];
+    if (norms.length) {
+      var ok = norms.filter(function (n) { return n.pass; }).length;
+      if (nameEl) { nameEl.textContent = ok + ' / ' + norms.length; }
+    }
+    stat.className = 'stat on';
+    statT.textContent = '数据已就绪';
+  }
+
   function probe(mode, scoreEl, nameEl) {
-    fetch('api/live?m=' + mode, { cache: 'no-store' })
+    fetch('data/live-' + mode + '.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-      .then(function (d) {
-        var s = d && d.summary;
-        if (s && typeof s.score === 'number') {
-          scoreEl.querySelector('b').textContent = Math.round(s.score);
-        }
-        if (s && nameEl && typeof s.bad === 'number') {
-          var ok = (s.total || 5) - s.bad;
-          nameEl.textContent = ok + ' / ' + (s.total || 5);
-        }
-        stat.className = 'stat on';
-        statT.textContent = '监测服务在线';
-      })
+      .then(function (d) { applyScore(d, scoreEl, nameEl); })
       .catch(function () {
-        stat.className = 'stat off';
-        statT.textContent = '服务未连接';
+        // 本地带后端的旧用法仍可用，作为兜底
+        fetch('api/live?m=' + mode, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (d) {
+            var s = d && d.summary;
+            if (s && typeof s.score === 'number') {
+              scoreEl.querySelector('b').textContent = Math.round(s.score);
+            }
+            if (s && typeof s.bad === 'number' && nameEl) {
+              var ok = (s.total || 5) - s.bad;
+              nameEl.textContent = ok + ' / ' + (s.total || 5);
+            }
+            stat.className = 'stat on';
+            statT.textContent = '数据已就绪';
+          })
+          .catch(function () {
+            stat.className = 'stat off';
+            statT.textContent = '数据未加载';
+          });
       });
   }
 
