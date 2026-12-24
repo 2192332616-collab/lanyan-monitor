@@ -177,7 +177,7 @@ footer{
       <code id="origin">—</code>
       <button id="copy">复制网址</button>
     </div>
-    <p class="hint" id="hint">把这个网址发到手机即可打开。手机与电脑在同一个 WiFi 下时，用电脑的局域网地址；不在同一网络时，需要用穿透后的公网地址。</p>
+    <p class="hint" id="hint">这是公网地址：手机、平板、电脑在任何网络下都能直接打开（不需要电脑开机，也不需要同一个 WiFi）。</p>
   </div>
 </main>
 
@@ -189,7 +189,8 @@ footer{
   var statT = document.getElementById('stat-t');
   var originEl = document.getElementById('origin');
 
-  originEl.textContent = location.origin.replace(/\/$/, '') + '/';
+  // 站点可能挂在子路径下（GitHub Pages 的 /仓库名/web/），所以取当前目录而不是域名根
+  originEl.textContent = location.href.split('?')[0].replace(/[^/]*$/, '');
 
   document.getElementById('copy').addEventListener('click', function () {
     var txt = originEl.textContent;
