@@ -1918,7 +1918,7 @@
     if (!window.isSecureContext) {
       if (note) {
         note.innerHTML = '当前地址 <b>' + location.host + '</b> 不是安全上下文，浏览器会拦掉摄像头。' +
-          '请用 <b>http://127.0.0.1:8125/live.html</b> 打开以调用本机摄像头；「视频导入」在局域网地址下不受限制。';
+          '请改用 <b>https</b> 地址（或本机 http://127.0.0.1）打开以调用摄像头；「视频导入」不受此限制。';
       }
       return;
     }
@@ -1927,6 +1927,7 @@
       return;
     }
     var btn = $('btn-shoot');
+    if (window.LYPose) { window.LYPose.load(); }
     if (btn) btn.classList.add('busy');
     releaseFile();
     if (S.srcMode === 'file') S.srcMode = 'sim';
@@ -1994,6 +1995,7 @@
       if (note) note.textContent = '文件过大（' + mb.toFixed(0) + ' MB）：浏览器解码会失败，请先用工具压到 1 GB 以内再导入。';
       return;
     }
+    if (window.LYPose) { window.LYPose.load(); }
 
     releaseStream();
     releaseFile();
@@ -2066,11 +2068,7 @@
   bindInteractions();
   if (window.LY_STATIC) { loadStatic(); } else { connect(); }
 
-  // 姿态模型延后 2 秒加载：先让首屏与实时数据跑起来，再拉 24MB 的本地模型
-  setTimeout(function () {
-    if (window.LYPose) {
-      window.LYPose.load();
-    }
-  }, 2000);
+  // 姿态模型的 24MB 运行时改成按需加载：不点「视频拍摄 / 视频导入」就不下载，
+  // 手机打开页面可以立刻出画面（见 startShoot / loadVideoFile 里的 LYPose.load()）。
   requestAnimationFrame(loop);
 })();

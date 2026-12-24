@@ -13,10 +13,18 @@
 
   var landmarker = null;
 
+  /* 站点可能被部署在子路径下（例如 GitHub Pages 的 /仓库名/web/），
+     所以 vendor 一律按「当前页面所在目录」解析，不能用 /vendor 这种站根绝对路径。 */
+  var BASE = (function () {
+    var p = location.pathname || '/';
+    var i = p.lastIndexOf('/');
+    return i < 0 ? '/' : p.slice(0, i + 1);
+  })();
+
   function create(fs, mod, delegate) {
     return mod.PoseLandmarker.createFromOptions(fs, {
       baseOptions: {
-        modelAssetPath: '/vendor/pose_landmarker_lite.task',
+        modelAssetPath: BASE + 'vendor/pose_landmarker_lite.task',
         delegate: delegate
       },
       runningMode: 'VIDEO',
@@ -30,9 +38,9 @@
   function load() {
     if (P.ready || P.loading) return;
     P.loading = true;
-    import('/vendor/vision_bundle.mjs')
+    import(BASE + 'vendor/vision_bundle.mjs')
       .then(function (mod) {
-        return mod.FilesetResolver.forVisionTasks('/vendor/wasm').then(function (fs) {
+        return mod.FilesetResolver.forVisionTasks(BASE + 'vendor/wasm').then(function (fs) {
           // 先试 GPU，失败回退 CPU（老显卡 / 远程桌面常见）
           return create(fs, mod, 'GPU')
             .then(function (lm) { P.delegate = 'GPU'; return lm; })
