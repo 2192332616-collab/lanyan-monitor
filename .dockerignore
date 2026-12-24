@@ -1,0 +1,8 @@
+.git
+data
+tools
+_archive
+*.zip
+*.png
+__pycache__
+*.pyc
