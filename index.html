@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>澜眼 · 姿态力线与动作评估</title>
+<meta http-equiv="refresh" content="0; url=./web/" />
+<style>
+  html, body { margin: 0; height: 100%; background: #0b1116; color: #d5e3ef;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+  .w { height: 100%; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; }
+  h1 { font-size: 20px; font-weight: 600; letter-spacing: .08em; margin: 0; }
+  p { font-size: 13px; color: #7d93a6; margin: 0; }
+  a { color: #4fd0c8; text-decoration: none; font-size: 14px; }
+  a:hover { text-decoration: underline; }
+  .bar { width: 120px; height: 2px; background: #16222c; overflow: hidden; border-radius: 2px; }
+  .bar i { display: block; width: 40%; height: 100%; background: #4fd0c8;
+    animation: run 1.1s ease-in-out infinite; }
+  @keyframes run { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+</style>
+</head>
+<body>
+  <div class="w">
+    <h1>澜眼 · 姿态力线与动作评估</h1>
+    <div class="bar"><i></i></div>
+    <p>正在进入监测页…</p>
+    <p><a href="./web/">如果没有自动跳转，点这里进入</a></p>
+  </div>
+  <script>setTimeout(function(){ location.replace('./web/'); }, 60);</script>
+</body>
+</html>
